@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Daftar</title>
+  <link rel="stylesheet" href="/assets/app.css"/>
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    referrerpolicy="no-referrer">
+</head>
+<body>
+  <div class="center">
+    <div class="card">
+      <div class="logo">
+        <img src="/assets/logo.png" onerror="this.style.display='none'">
+        <span style="font-weight:1000">YB</span>
+      </div>
+
+      <h1>Buat Akun Baru</h1>
+      <p class="subtitle">Bergabung sekarang untuk harga termurah</p>
+
+      <form id="f">
+        <label>NAMA LENGKAP</label>
+        <div class="field">
+          <i class="fa-solid fa-user"></i>
+          <input id="name" placeholder="Nama Anda" required>
+        </div>
+
+        <label>WHATSAPP</label>
+        <div class="field">
+          <i class="fa-solid fa-mobile-screen"></i>
+          <input id="wa" placeholder="08xx" required>
+        </div>
+
+        <label>PASSWORD</label>
+        <div class="field">
+          <i class="fa-solid fa-lock"></i>
+          <input id="pw" type="password" required>
+          <span class="eye" id="eye"><i class="fa-solid fa-eye"></i></span>
+        </div>
+
+        <label>ULANGI</label>
+        <div class="field">
+          <i class="fa-solid fa-lock"></i>
+          <input id="pw2" type="password" required>
+          <span class="eye" id="eye2"><i class="fa-solid fa-eye"></i></span>
+        </div>
+
+        <label>HITUNG ANGKA INI (WAJIB)</label>
+        <div class="captcha">
+          <div class="capbox" id="cap"></div>
+          <div class="field" style="padding:10px 12px">
+            <input id="ans" placeholder="Tulis Hasil..." required>
+          </div>
+        </div>
+
+        <div class="btnRow">
+          <button class="btn" id="btn">Daftar Sekarang →</button>
+        </div>
+
+        <div class="helper">
+          Sudah punya akun? <a href="/login">Masuk disini</a>
+        </div>
+
+        <div class="msg" id="msg"></div>
+      </form>
+    </div>
+  </div>
+
+<script src="/app.js"></script>
+<script>
+  const a = Math.floor(10+Math.random()*80);
+  const b = Math.floor(10+Math.random()*80);
+  cap.textContent = `${a} + ${b} = ?`;
+
+  eye.onclick  = ()=> pw.type  = (pw.type==="password") ? "text" : "password";
+  eye2.onclick = ()=> pw2.type = (pw2.type==="password") ? "text" : "password";
+
+  f.addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    msg.textContent = "";
+    btn.disabled = true;
+
+    if(pw.value !== pw2.value){
+      btn.disabled = false;
+      return msg.textContent = "Password tidak sama";
+    }
+    if(Number(ans.value) !== (a+b)){
+      btn.disabled = false;
+      return msg.textContent = "Captcha salah";
+    }
+
+    try{
+      const data = await apiPost("/api/auth/register", {
+        name: name.value.trim(),
+        whatsapp: normalizePhoneInput(wa.value),
+        password: pw.value
+      });
+      setToken(data.token);
+      location.href = "/";
+    }catch(err){
+      msg.textContent = err.message;
+    }finally{
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

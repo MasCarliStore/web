@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Mutasi</title>
+  <link rel="stylesheet" href="/assets/app.css"/>
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    referrerpolicy="no-referrer">
+</head>
+<body>
+  <div class="page">
+    <div class="topbar wrap">
+      <a class="back" href="/"><i class="fa-solid fa-arrow-left"></i><span>Mutasi Saldo</span></a>
+      <div></div>
+    </div>
+
+    <div class="wrap">
+      <div class="balanceCard">
+        <div>
+          <div class="muted">TOTAL SALDO</div>
+          <div class="amt"><span style="opacity:.7">Rp</span> <span id="bal">0</span></div>
+        </div>
+        <button class="pill" onclick="location.href='/topup'">
+          <i class="fa-solid fa-plus"></i> Top Up
+        </button>
+      </div>
+
+      <div style="height:14px"></div>
+
+      <div class="panel">
+        <div style="font-weight:1000;margin-bottom:10px">AKTIVITAS TERAKHIR</div>
+
+        <div id="empty" style="text-align:center;padding:34px 10px;color:#6b7280">
+          <div style="width:56px;height:56px;border-radius:18px;background:#f3f4f6;margin:0 auto 10px;display:flex;align-items:center;justify-content:center">
+            <i class="fa-solid fa-file-lines"></i>
+          </div>
+          <div style="font-weight:900">Belum ada riwayat mutasi.</div>
+        </div>
+
+        <div class="list" id="list" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomNav">
+    <div class="navBar">
+      <a class="navItem" href="/"><div class="dot"><i class="fa-solid fa-house"></i></div>Beranda</a>
+      <a class="navItem" href="/history"><div class="dot"><i class="fa-solid fa-clock-rotate-left"></i></div>Riwayat</a>
+      <a class="navCenter" href="/"><i class="fa-solid fa-house"></i></a>
+      <a class="navItem" href="/mutation"><div class="dot"><i class="fa-solid fa-receipt"></i></div>Mutasi</a>
+      <a class="navItem" href="/account"><div class="dot"><i class="fa-solid fa-user"></i></div>Akun</a>
+    </div>
+  </div>
+
+<script src="/app.js"></script>
+<script>
+  function esc(s){ return String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
+
+  (async ()=>{
+    if(!getToken()) return location.href="/login";
+
+    const me = await apiGet("/api/me");
+    bal.textContent = rupiah(me.balance);
+
+    const rows = await apiGet("/api/mutation").catch(()=>[]);
+    if(!rows.length){
+      empty.style.display = "";
+      list.style.display = "none";
+      return;
+    }
+    empty.style.display = "none";
+    list.style.display = "";
+    list.innerHTML = rows.map(r=>`
+      <div class="item">
+        <div class="t">${esc(r.type || "Mutasi")}</div>
+        <div class="m">${esc(r.createdAt || "")}</div>
+        <div class="m">${esc(r.note || "")}</div>
+        <div class="m"><b>${r.amount >= 0 ? "+" : ""}Rp ${rupiah(Math.abs(r.amount||0))}</b></div>
+      </div>
+    `).join("");
+  })();
+</script>
+</body>
+</html>

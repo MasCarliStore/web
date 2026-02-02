@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Isi Saldo</title>
+  <link rel="stylesheet" href="/assets/app.css"/>
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    referrerpolicy="no-referrer">
+</head>
+<body>
+  <div class="page">
+    <div class="topbar wrap">
+      <a class="back" href="/"><i class="fa-solid fa-arrow-left"></i><span>Isi Saldo</span></a>
+      <div></div>
+    </div>
+
+    <div class="wrap">
+      <div class="panel" style="padding:0">
+        <div class="balanceCard" style="border-radius:18px 18px 0 0">
+          <div>
+            <div class="muted">Sisa Saldo Anda</div>
+            <div class="amt"><span style="opacity:.7">Rp</span> <span id="bal">0</span></div>
+          </div>
+          <button class="pill" onclick="location.href='/mutation'">
+            <i class="fa-solid fa-receipt"></i>
+          </button>
+        </div>
+
+        <div style="padding:16px">
+          <label>Nominal Top Up</label>
+          <div class="field">
+            <span style="font-weight:900;opacity:.6">Rp</span>
+            <input id="amt" inputmode="numeric" placeholder="Min. 10.000" required>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+            <button class="smallbtn secondary" data-preset="20000">20.000</button>
+            <button class="smallbtn secondary" data-preset="50000">50.000</button>
+            <button class="smallbtn secondary" data-preset="100000">100.000</button>
+          </div>
+
+          <div style="height:14px"></div>
+
+          <button class="btn" id="go">Lanjut Pembayaran</button>
+          <div class="msg" id="msg"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomNav">
+    <div class="navBar">
+      <a class="navItem" href="/"><div class="dot"><i class="fa-solid fa-house"></i></div>Beranda</a>
+      <a class="navItem" href="/history"><div class="dot"><i class="fa-solid fa-clock-rotate-left"></i></div>Riwayat</a>
+      <a class="navCenter" href="/"><i class="fa-solid fa-house"></i></a>
+      <a class="navItem" href="/mutation"><div class="dot"><i class="fa-solid fa-receipt"></i></div>Mutasi</a>
+      <a class="navItem" href="/account"><div class="dot"><i class="fa-solid fa-user"></i></div>Akun</a>
+    </div>
+  </div>
+
+<script src="/app.js"></script>
+<script>
+  (async ()=>{
+    if(!getToken()) return location.href="/login";
+    const me = await apiGet("/api/me");
+    bal.textContent = rupiah(me.balance);
+
+    document.querySelectorAll("[data-preset]").forEach(b=>{
+      b.onclick = ()=> amt.value = b.dataset.preset;
+    });
+
+    go.onclick = async ()=>{
+      msg.textContent = "";
+      go.disabled = true;
+      try{
+        const amount = Number(String(amt.value).replace(/[^\d]/g,""));
+        if(!amount || amount < 10000) throw new Error("Minimal top up 10.000");
+        const r = await apiPost("/api/topup/create", { amount });
+        location.href = "/payment?trx=" + encodeURIComponent(r.trxId);
+      }catch(e){
+        msg.textContent = e.message;
+      }finally{
+        go.disabled = false;
+      }
+    };
+  })();
+</script>
+</body>
+</html>

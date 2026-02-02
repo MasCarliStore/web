@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Masuk</title>
+  <link rel="stylesheet" href="/assets/app.css"/>
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    referrerpolicy="no-referrer">
+</head>
+<body>
+  <div class="center">
+    <div class="card">
+      <div class="logo">
+        <img src="/assets/logo.png" onerror="this.style.display='none'">
+        <span style="font-weight:1000">YB</span>
+      </div>
+
+      <h1>Selamat Datang</h1>
+      <p class="subtitle">Masuk ke akun MasCarli</p>
+
+      <form id="f">
+        <label>NOMOR WHATSAPP</label>
+        <div class="field">
+          <i class="fa-solid fa-mobile-screen"></i>
+          <input id="wa" placeholder="Contoh: 0812..." required>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+          <label style="margin:0">PASSWORD</label>
+          <a href="#" class="subtitle" style="margin:0;font-size:12px"
+             onclick="alert('Fitur lupa password masih proses');return false;">Lupa Password?</a>
+        </div>
+
+        <div class="field">
+          <i class="fa-solid fa-lock"></i>
+          <input id="pw" type="password" placeholder="password Anda" required>
+          <span class="eye" id="eye"><i class="fa-solid fa-eye"></i></span>
+        </div>
+
+        <label>HITUNG ANGKA INI</label>
+        <div class="captcha">
+          <div class="capbox" id="cap"></div>
+          <div class="field" style="padding:10px 12px">
+            <input id="ans" placeholder="Hasil?" required>
+          </div>
+        </div>
+
+        <div class="btnRow">
+          <button class="btn" id="btn">Masuk Sekarang →</button>
+        </div>
+
+        <div class="helper">
+          Belum memiliki akun? <a href="/register">Daftar Gratis</a>
+        </div>
+
+        <div class="msg" id="msg"></div>
+      </form>
+    </div>
+  </div>
+
+<script src="/app.js"></script>
+<script>
+  const a = Math.floor(10+Math.random()*80);
+  const b = Math.floor(10+Math.random()*80);
+  cap.textContent = `${a} + ${b} = ?`;
+
+  eye.onclick = ()=> pw.type = (pw.type==="password") ? "text" : "password";
+
+  f.addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    msg.textContent = "";
+    btn.disabled = true;
+
+    if(Number(ans.value) !== (a+b)){
+      btn.disabled = false;
+      return msg.textContent = "Captcha salah";
+    }
+
+    try{
+      const data = await apiPost("/api/auth/login", {
+        whatsapp: normalizePhoneInput(wa.value),
+        password: pw.value
+      });
+      setToken(data.token);
+      location.href = "/";
+    }catch(err){
+      msg.textContent = err.message;
+    }finally{
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

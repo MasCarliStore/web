@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Detail Pembayaran</title>
+  <link rel="stylesheet" href="/assets/app.css"/>
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    referrerpolicy="no-referrer">
+</head>
+<body>
+  <div class="page">
+    <div class="topbar wrap">
+      <a class="back" href="/topup"><i class="fa-solid fa-arrow-left"></i><span>Detail Pembayaran</span></a>
+      <div></div>
+    </div>
+
+    <div class="wrap">
+      <div style="text-align:center;margin:8px 0 12px">
+        <span class="badge-wait"><i class="fa-solid fa-hourglass-half"></i> Menunggu Pembayaran</span>
+      </div>
+
+      <div class="panel" style="padding:16px">
+        <div class="payHead">
+          <div style="font-weight:900;letter-spacing:.08em;font-size:12px;opacity:.75">TOTAL TRANSFER</div>
+          <div class="big">Rp <span id="tot">0</span></div>
+          <div class="note">Wajib transfer sesuai nominal hingga 3 digit terakhir</div>
+        </div>
+
+        <div style="height:14px"></div>
+
+        <div class="qrWrap" style="text-align:center">
+          <img id="qr" class="qrImg" alt="QRIS">
+          <div class="subtitle" style="margin:10px 0 0">
+            Scan QRIS menggunakan DANA, OVO, GoPay, ShopeePay, atau Mobile Banking.
+          </div>
+
+          <div class="payMeta">
+            <div><div class="k">ID Transaksi</div><div class="v" id="trx">-</div></div>
+            <div><div class="k">Batas Waktu</div><div class="v" id="exp">-</div></div>
+            <div><div class="k">Nominal Request</div><div class="v">Rp <span id="req">0</span></div></div>
+            <div><div class="k">Kode Unik</div><div class="v" style="color:#b91c1c">+ <span id="uniq">0</span></div></div>
+          </div>
+        </div>
+
+        <div style="height:14px"></div>
+        <button class="btn" id="ck">
+          <span style="display:inline-flex;align-items:center;gap:10px;justify-content:center">
+            <i class="fa-solid fa-rotate"></i> Cek Status Pembayaran
+          </span>
+        </button>
+        <div class="helper"><a href="/" style="color:#6b7280;font-weight:800">Kembali ke Dashboard</a></div>
+        <div class="msg" id="msg"></div>
+      </div>
+    </div>
+  </div>
+
+<script src="/app.js"></script>
+<script>
+  function q(name){
+    const u = new URL(location.href);
+    return u.searchParams.get(name);
+  }
+
+  (async ()=>{
+    if(!getToken()) return location.href="/login";
+    const trxId = q("trx");
+    if(!trxId) return (location.href="/topup");
+
+    trx.textContent = trxId;
+
+    const d = await apiGet("/api/topup/detail?trx=" + encodeURIComponent(trxId));
+    tot.textContent = rupiah(d.amount);
+    req.textContent = rupiah(d.requestedAmount ?? (d.amount - (d.uniqueCode||0)));
+    uniq.textContent = rupiah(d.uniqueCode || 0);
+    exp.textContent = d.expiredAt || "-";
+    qr.src = d.qrImage;
+
+    ck.onclick = async ()=>{
+      msg.textContent = "Mengecek status...";
+      ck.disabled = true;
+      try{
+        const r = await apiPost("/api/topup/check", { trxId });
+        if(r.status === "SUCCESS"){
+          msg.style.color = "#065f46";
+          msg.textContent = "Pembayaran berhasil. Saldo sudah masuk.";
+          setTimeout(()=>location.href="/", 600);
+        }else if(r.status === "EXPIRED"){
+          msg.style.color = "#b91c1c";
+          msg.textContent = "Pembayaran expired. Silakan buat transaksi baru.";
+        }else{
+          msg.style.color = "#6b7280";
+          msg.textContent = "Masih menunggu pembayaran.";
+        }
+      }catch(e){
+        msg.style.color = "#b91c1c";
+        msg.textContent = "Gagal: " + e.message;
+      }finally{
+        ck.disabled = false;
+      }
+    };
+  })();
+</script>
+</body>
+</html>

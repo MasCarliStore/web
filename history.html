@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Riwayat</title>
+  <link rel="stylesheet" href="/assets/app.css"/>
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    referrerpolicy="no-referrer">
+</head>
+<body>
+  <div class="page">
+    <div class="topbar wrap">
+      <div class="title">Riwayat Transaksi</div>
+      <button class="smallbtn secondary" id="rf"><i class="fa-solid fa-rotate"></i> Refresh Status</button>
+    </div>
+
+    <div class="wrap">
+      <div class="panel">
+        <div style="font-weight:1000;margin-bottom:10px">Transaksi Terakhir</div>
+
+        <div id="empty" style="text-align:center;padding:34px 10px;color:#6b7280">
+          <div style="width:56px;height:56px;border-radius:18px;background:#f3f4f6;margin:0 auto 10px;display:flex;align-items:center;justify-content:center">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <div style="font-weight:900;margin-bottom:4px">Belum ada riwayat transaksi.</div>
+          <a href="/" style="font-weight:900">Mulai Belanja</a>
+        </div>
+
+        <div class="list" id="list" style="display:none"></div>
+        <div class="msg" id="msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottomNav">
+    <div class="navBar">
+      <a class="navItem" href="/"><div class="dot"><i class="fa-solid fa-house"></i></div>Beranda</a>
+      <a class="navItem" href="/history"><div class="dot"><i class="fa-solid fa-clock-rotate-left"></i></div>Riwayat</a>
+      <a class="navCenter" href="/"><i class="fa-solid fa-house"></i></a>
+      <a class="navItem" href="/mutation"><div class="dot"><i class="fa-solid fa-receipt"></i></div>Mutasi</a>
+      <a class="navItem" href="/account"><div class="dot"><i class="fa-solid fa-user"></i></div>Akun</a>
+    </div>
+  </div>
+
+<script src="/app.js"></script>
+<script>
+  function esc(s){ return String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;"); }
+
+  async function load(){
+    if(!getToken()) return location.href="/login";
+    msg.textContent = "";
+    const rows = await apiGet("/api/history").catch(()=>[]);
+    if(!rows.length){
+      empty.style.display = "";
+      list.style.display = "none";
+      return;
+    }
+    empty.style.display = "none";
+    list.style.display = "";
+    list.innerHTML = rows.map(r=>`
+      <div class="item">
+        <div class="t">${esc(r.title || "Transaksi")}</div>
+        <div class="m">${esc(r.createdAt || "")}</div>
+        <div class="m">Status: <b>${esc(r.status || "")}</b> • Rp ${rupiah(r.amount || 0)}</div>
+      </div>
+    `).join("");
+  }
+
+  rf.onclick = load;
+  load();
+</script>
+</body>
+</html>
